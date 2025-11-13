@@ -1,0 +1,69 @@
+version: "3.9"
+
+services:
+  nats:
+    image: nats:2.10-alpine
+    command: ["-js"]
+    ports:
+      - "4222:4222"
+      - "8222:8222"
+    healthcheck:
+      test: ["CMD", "nc", "-z", "localhost", "4222"]
+      interval: 5s
+      timeout: 2s
+      retries: 20
+
+  hermes:
+    build: ./services/hermes
+    environment:
+      - NATS_URL=nats://nats:4222
+      - SERVICE_NAME=hermes
+      - PORT=8001
+    depends_on:
+      - nats
+    ports:
+      - "8001:8001"
+
+  prometheus:
+    build: ./services/prometheus
+    environment:
+      - NATS_URL=nats://nats:4222
+      - SERVICE_NAME=prometheus
+      - PORT=8002
+    depends_on:
+      - nats
+    ports:
+      - "8002:8002"
+
+  aegis:
+    build: ./services/aegis
+    environment:
+      - NATS_URL=nats://nats:4222
+      - SERVICE_NAME=aegis
+      - PORT=8003
+    depends_on:
+      - nats
+    ports:
+      - "8003:8003"
+
+  mnemosyne:
+    build: ./services/mnemosyne
+    environment:
+      - NATS_URL=nats://nats:4222
+      - SERVICE_NAME=mnemosyne
+      - PORT=8004
+    depends_on:
+      - nats
+    ports:
+      - "8004:8004"
+
+  athena:
+    build: ./services/athena
+    environment:
+      - NATS_URL=nats://nats:4222
+      - SERVICE_NAME=athena
+      - PORT=8005
+    depends_on:
+      - nats
+    ports:
+      - "8005:8005"
